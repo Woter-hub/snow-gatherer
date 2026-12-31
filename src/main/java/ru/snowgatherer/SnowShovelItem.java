@@ -2,6 +2,7 @@ package ru.snowgatherer;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -34,8 +35,7 @@ public class SnowShovelItem extends Item {
         }
 
         if (removed > 0 && player != null) {
-            context.getStack().damage(1, player,
-                    p -> p.sendToolBreakStatus(context.getHand()));
+            context.getStack().damage(1, player, EquipmentSlot.MAINHAND);
             world.playSound(null, center, SoundEvents.BLOCK_SNOW_BREAK,
                     SoundCategory.BLOCKS, 1.0f, 1.0f);
             return ActionResult.SUCCESS;
