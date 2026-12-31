@@ -13,13 +13,16 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ShovelItem;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import org.lwjgl.glfw.GLFW;
 
 public class SnowGathererClient implements ClientModInitializer {
     private static KeyBinding openPanel;
     private int cooldown = 0;
+    private BlockPos lastTarget = null;
 
     @Override
     public void onInitializeClient() {
@@ -34,7 +37,7 @@ public class SnowGathererClient implements ClientModInitializer {
             if (ZoneManager.running && ZoneManager.zoneReady()) {
                 if (cooldown > 0) { cooldown--; return; }
                 tickGather(client);
-                cooldown = 15;
+                cooldown = 3;
             }
         });
 
@@ -49,7 +52,8 @@ public class SnowGathererClient implements ClientModInitializer {
     }
 
     private void tickGather(MinecraftClient client) {
-        if (client.player == null || client.world == null) return;
+        if (client.player == null || client.world == null
+                || client.interactionManager == null) return;
         // автосбор работает только с лопатой в руке — любой, включая алмазную
         if (!(client.player.getMainHandStack().getItem() instanceof ShovelItem)) return;
 
@@ -60,24 +64,30 @@ public class SnowGathererClient implements ClientModInitializer {
         // работаем только пока игрок рядом с зоной
         if (!zone.expand(5).contains(client.player.getEntityPos())) return;
 
-        BlockPos best = null;
-        double bestDist = Double.MAX_VALUE;
+        int hit = 0;
         for (BlockPos p : BlockPos.iterate(min, max)) {
-            if (!client.player.getEntityPos().isInRange(p.toCenterPos(), 4.5)) continue;
+            if (hit >= 6) break;
+            // сервер разрешает ломать блоки не дальше ~5 блоков от игрока
+            if (!client.player.getEntityPos().isInRange(p.toCenterPos(), 5.0)) continue;
             BlockState s = client.world.getBlockState(p);
             boolean layer = s.isOf(Blocks.SNOW);
             boolean block = s.isOf(Blocks.SNOW_BLOCK);
             if (layer && !ZoneManager.breakLayers) continue;
             if (block && !ZoneManager.breakBlocks) continue;
             if (!layer && !block) continue;
-            double d = p.getSquaredDistance(client.player.getBlockPos());
-            if (d < bestDist) { bestDist = d; best = p.toImmutable(); }
-        }
 
-        if (best != null) {
-            client.world.breakBlock(best, true, client.player);
+            // «прицеливание»: новый блок — удар, тот же блок — продолжение копания
+            if (!p.equals(lastTarget)) {
+                client.interactionManager.attackBlock(p, Direction.DOWN);
+                lastTarget = p.toImmutable();
+            } else {
+                client.interactionManager.updateBlockBreakingProgress(p);
+            }
+            client.player.swingHand(Hand.MAIN_HAND);
+            hit++;
             ZoneManager.collected++;
         }
+        if (hit == 0) lastTarget = null;
 
         // приветствие прорабу: сердечки, пока он рядом
         if (ZoneManager.npcId != null) {
