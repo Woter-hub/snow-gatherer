@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "snowgatherer",
+  "version": "${version}",
+  "name": "SnowGatherer",
+  "description": "Сбор снега: совок снимает снег, зона обрабатывается, пока игрок рядом.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["ru.snowgatherer.SnowGatherer"],
+    "client": ["ru.snowgatherer.SnowGathererClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21"
+  }
+}
