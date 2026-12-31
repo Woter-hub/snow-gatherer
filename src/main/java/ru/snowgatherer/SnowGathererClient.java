@@ -9,8 +9,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.ShovelItem;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -50,6 +50,9 @@ public class SnowGathererClient implements ClientModInitializer {
 
     private void tickGather(MinecraftClient client) {
         if (client.player == null || client.world == null) return;
+        // автосбор работает только с лопатой в руке — любой, включая алмазную
+        if (!(client.player.getMainHandStack().getItem() instanceof ShovelItem)) return;
+
         Box zone = ZoneManager.zone();
         BlockPos min = BlockPos.ofFloored(zone.minX, zone.minY, zone.minZ);
         BlockPos max = BlockPos.ofFloored(zone.maxX, zone.maxY, zone.maxZ);
