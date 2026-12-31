@@ -54,7 +54,7 @@ public class SnowZonePanel extends Screen {
                 }).dimensions(x + 155, y, 145, 20).build());
 
         y += 30;
-        ButtonWidget startStop = addDrawableChild(ButtonWidget.builder(
+        addDrawableChild(ButtonWidget.builder(
                         Text.literal(ZoneManager.running ? "■ Стоп" : "▶ Старт"), b -> {
                     ZoneManager.running = !ZoneManager.running;
                     b.setMessage(Text.literal(ZoneManager.running ? "■ Стоп" : "▶ Старт"));
@@ -88,7 +88,7 @@ public class SnowZonePanel extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal(npc), x, 104, 0xFFB0B0B8);
         ctx.drawTextWithShadow(textRenderer, Text.literal(status), x + 250, 32,
                 ZoneManager.running ? 0xFF55FF55 : 0xFF888888);
-        super.render(mouseX, mouseY, delta);
+        super.render(ctx, mouseX, mouseY, delta);
     }
 
     @Override
