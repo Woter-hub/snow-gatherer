@@ -87,8 +87,7 @@ public class SnowGathererClient implements ClientModInitializer {
                     e -> e.getUuid().equals(ZoneManager.npcId))) {
                 if (client.player.getEntityPos().isInRange(v.getEntityPos(), 6)
                         && client.world.getRandom().nextInt(20) == 0) {
-                    client.world.addParticle(ParticleTypes.HEART,
-                            false, false,
+                    client.particleManager.addParticle(ParticleTypes.HEART,
                             v.getX(), v.getY() + 2.0, v.getZ(),
                             0, 0.05, 0);
                 }
