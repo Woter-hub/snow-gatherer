@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Box;
 
 public class SnowZonePanel extends Screen {
     public SnowZonePanel() {
@@ -25,11 +25,20 @@ public class SnowZonePanel extends Screen {
             if (client.player != null) ZoneManager.corner2 = client.player.getBlockPos();
         }).dimensions(x + 105, y, 90, 20).build());
 
+        // берём ближайшего жителя в 5 блоках — целиться не нужно
         addDrawableChild(ButtonWidget.builder(Text.literal("NPC"), b -> {
-            if (client.crosshairTarget instanceof EntityHitResult hit
-                    && hit.getEntity() instanceof VillagerEntity v) {
-                ZoneManager.npcId = v.getUuid();
-                ZoneManager.npcName = v.getName().getString();
+            if (client.player == null || client.world == null) return;
+            VillagerEntity best = null;
+            double bestD = 25;
+            for (VillagerEntity v : client.world.getEntitiesByClass(
+                    VillagerEntity.class,
+                    new Box(client.player.getBlockPos()).expand(5), e -> true)) {
+                double d = v.squaredDistanceTo(client.player);
+                if (d < bestD) { bestD = d; best = v; }
+            }
+            if (best != null) {
+                ZoneManager.npcId = best.getUuid();
+                ZoneManager.npcName = best.getName().getString();
             }
         }).dimensions(x + 210, y, 90, 20).build());
 
@@ -80,7 +89,7 @@ public class SnowZonePanel extends Screen {
                 + " → " + ZoneManager.fmt(ZoneManager.corner2)
                 : "Зона: не задана (нажмите Угол 1 и Угол 2)";
         String npc = ZoneManager.npcId == null
-                ? "NPC: не выбран (смотрите на жителя и жмите NPC)"
+                ? "NPC: не выбран (встаньте к жителю вплотную и жмите NPC)"
                 : "NPC: " + ZoneManager.npcName;
         String status = ZoneManager.running ? "● включён" : "○ выключен";
 
