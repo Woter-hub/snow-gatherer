@@ -81,7 +81,7 @@ public class SnowGathererClient implements ClientModInitializer {
                 client.interactionManager.attackBlock(p, Direction.DOWN);
                 lastTarget = p.toImmutable();
             } else {
-                client.interactionManager.updateBlockBreakingProgress(p);
+                client.interactionManager.updateBlockBreakingProgress(p, Direction.DOWN);
             }
             client.player.swingHand(Hand.MAIN_HAND);
             hit++;
