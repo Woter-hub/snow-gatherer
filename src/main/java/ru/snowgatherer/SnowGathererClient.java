@@ -25,7 +25,7 @@ public class SnowGathererClient implements ClientModInitializer {
     public void onInitializeClient() {
         openPanel = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.snowgatherer.panel", InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_V, "SnowGatherer"));
+                GLFW.GLFW_KEY_V, KeyBinding.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openPanel.wasPressed()) {
@@ -58,12 +58,12 @@ public class SnowGathererClient implements ClientModInitializer {
         BlockPos max = BlockPos.ofFloored(zone.maxX, zone.maxY, zone.maxZ);
 
         // работаем только пока игрок рядом с зоной
-        if (!zone.expand(5).contains(client.player.getPos())) return;
+        if (!zone.expand(5).contains(client.player.getEntityPos())) return;
 
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.iterate(min, max)) {
-            if (!client.player.getPos().isInRange(p.toCenterPos(), 4.5)) continue;
+            if (!client.player.getEntityPos().isInRange(p.toCenterPos(), 4.5)) continue;
             BlockState s = client.world.getBlockState(p);
             boolean layer = s.isOf(Blocks.SNOW);
             boolean block = s.isOf(Blocks.SNOW_BLOCK);
@@ -85,10 +85,12 @@ public class SnowGathererClient implements ClientModInitializer {
             for (VillagerEntity v : client.world.getEntitiesByClass(
                     VillagerEntity.class, search,
                     e -> e.getUuid().equals(ZoneManager.npcId))) {
-                if (client.player.getPos().isInRange(v.getPos(), 6)
+                if (client.player.getEntityPos().isInRange(v.getEntityPos(), 6)
                         && client.world.getRandom().nextInt(20) == 0) {
                     client.world.addParticle(ParticleTypes.HEART,
-                            v.getX(), v.getY() + 2.0, v.getZ(), 0, 0.05, 0);
+                            false, false,
+                            v.getX(), v.getY() + 2.0, v.getZ(),
+                            0, 0.05, 0);
                 }
                 break;
             }
